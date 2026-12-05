@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The music player is a standalone vanilla HTML/CSS/JS app in `public/meloop/` (classic scripts on a single `Meloop` global, no modules, no build step, no frameworks, no backend). Why: the owner requires it to run by itself outside this project, even from the file system.
+- `src/` is only a thin host: `src/routes/index.tsx` redirects `/` to `/meloop/index.html`. Do not move player features into React/TypeScript. Why: keeps the deliverable portable.
+- Player layering: `audio-engine.js` (the single `Audio` element, created once) → `player.js` (queue/state, no DOM) → `ui.js` + `views.js` (DOM only); `media-session.js` listens to the player. Why: playback must never be interrupted or duplicated by UI changes.
+- Audio, covers and fonts live as local files under `public/meloop/assets/` (not Lovable-hosted asset pointers), and every audio file's source and licence is listed in `README.md`. Why: portability and licensing.
+- Pure queue rules live in `public/meloop/js/queue.js` and are tested by `src/test/queue.test.ts`.
