@@ -74,12 +74,16 @@
       state.currentTime = startAt || 0;
       state.duration = track.duration;
       wantsToPlay = !!autoplay;
-      engine.load(track.src, startAt || 0);
+      // Downloaded songs play from this device; everything else streams.
+      var localUrl = M.downloads ? M.downloads.localUrl(track.id) : null;
+      var unreachable = !localUrl && track.remote && typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (unreachable) engine.pause(); else engine.load(localUrl || track.src, startAt || 0);
       emit('track', track);
       emit('time', state.currentTime);
       emit('duration', state.duration);
       emit('queue');
-      if (autoplay) engine.play();
+      if (unreachable) handleFailure('This song isn\'t downloaded, so it needs an internet connection.');
+      else if (autoplay) engine.play();
       saveSession();
     }
 
@@ -126,7 +130,7 @@
     });
 
     // A file failed: tell the listener, then try the next song (but never loop forever).
-    engine.on('error', function (message) {
+    function handleFailure(message) {
       var failed = currentTrack();
       if (!failed) return;
       var shouldContinue = wantsToPlay;
@@ -142,7 +146,8 @@
           if (currentTrack() === failed) loadIndex(next, true);
         }, 1800);
       }
-    });
+    }
+    engine.on('error', handleFailure);
 
     // ---------- public API ----------
 
@@ -174,7 +179,7 @@
 
       togglePlay: function () {
         var track = currentTrack();
-        if (!track) { player.playList(Object.keys(tracksById), null, 'All songs'); return; }
+        if (!track) { player.playList(M.tracks.map(function (t) { return t.id; }), null, 'All songs'); return; }
         if (state.error) { loadIndex(state.index, true); return; }   // retry a failed file
         if (engine.paused) player.play(); else player.pause();
       },

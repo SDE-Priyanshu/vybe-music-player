@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Meloop — Music Player</title>
-  <meta name="description" content="Meloop is a premium dark music player built with plain HTML, CSS and JavaScript.">
+  <title>Meloop — Music Discovery &amp; Offline Player</title>
+  <meta name="description" content="Meloop: discover independent music, download what artists allow and listen offline.">
   <meta name="theme-color" content="#08080c">
-  <meta property="og:title" content="Meloop — Music Player">
-  <meta property="og:description" content="A premium dark music player with playlists, queue, shuffle, repeat and lock-screen controls.">
+  <meta property="og:title" content="Meloop — Music Discovery &amp; Offline Player">
+  <meta property="og:description" content="Search the Jamendo catalogue, build playlists, download songs and keep listening without a connection.">
   <meta property="og:type" content="website">
   <!-- Keeps relative asset paths working if a host serves this folder without a trailing slash. -->
   <script>
@@ -15,12 +15,18 @@
       location.replace(location.pathname + '/' + location.search + location.hash);
     }
   </script>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/logo-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/logo-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/player.css">
+  <link rel="stylesheet" href="css/discover.css">
 </head>
 <body>
   <div class="app">
@@ -28,14 +34,15 @@
     <!-- Desktop sidebar -->
     <aside class="sidebar">
       <a class="brand" href="#/home" aria-label="Meloop home">
-        <img src="assets/favicon.svg" width="34" height="34" alt="">
-        <span class="brand__name">meloop</span>
+        <img src="assets/icons/logo-96.png" width="38" height="38" alt="">
+        <span class="brand__name">MELOOP</span>
       </a>
       <nav class="nav" aria-label="Main">
         <a class="nav__link" data-nav="home" href="#/home"><span data-icon="home"></span>Home</a>
         <a class="nav__link" data-nav="discover" href="#/discover"><span data-icon="compass"></span>Discover</a>
         <a class="nav__link" data-nav="library" href="#/library"><span data-icon="library"></span>Your Library</a>
         <a class="nav__link" data-nav="playlists" href="#/playlists"><span data-icon="playlist"></span>Playlists</a>
+        <a class="nav__link" data-nav="downloads" href="#/downloads"><span data-icon="download"></span>Downloads</a>
         <a class="nav__link" data-nav="recent" href="#/recent"><span data-icon="clock"></span>Recently Played</a>
       </nav>
       <div class="sidebar__section">
@@ -45,19 +52,26 @@
         </div>
         <ul class="sidebar__list" id="sidebar-playlists"></ul>
       </div>
+      <div class="sidebar__foot">
+        <span class="net" data-bind="net" role="status"><i></i><span data-bind="net-text">Online</span></span>
+      </div>
     </aside>
 
     <!-- Mobile top navigation -->
     <header class="topbar">
+      <div class="topbar__row">
       <a class="brand" href="#/home" aria-label="Meloop home">
-        <img src="assets/favicon.svg" width="30" height="30" alt="">
-        <span class="brand__name">meloop</span>
+        <img src="assets/icons/logo-96.png" width="32" height="32" alt="">
+        <span class="brand__name">MELOOP</span>
       </a>
+      <span class="net net--compact" data-bind="net" role="status"><i></i><span data-bind="net-text">Online</span></span>
+      </div>
       <nav class="topnav" aria-label="Sections">
         <a class="topnav__link" data-nav="home" href="#/home">Home</a>
         <a class="topnav__link" data-nav="discover" href="#/discover">Discover</a>
         <a class="topnav__link" data-nav="library" href="#/library">Library</a>
         <a class="topnav__link" data-nav="playlists" href="#/playlists">Playlists</a>
+        <a class="topnav__link" data-nav="downloads" href="#/downloads">Downloads</a>
         <a class="topnav__link" data-nav="recent" href="#/recent">Recent</a>
       </nav>
     </header>
@@ -70,7 +84,7 @@
       <div class="player__line" aria-hidden="true"><span data-bind="progress-line"></span></div>
 
       <button class="player__track" type="button" data-action="open-np" aria-label="Open Now Playing">
-        <img class="player__cover" data-bind="cover" src="assets/favicon.svg" width="56" height="56" alt="">
+        <img class="player__cover" data-bind="cover" src="assets/icons/logo-192.png" width="56" height="56" alt="">
         <span class="player__meta">
           <span class="player__title" data-bind="title">Nothing playing yet</span>
           <span class="player__artist" data-bind="artist">Pick a song to start listening</span>
@@ -113,7 +127,7 @@
         <button class="icon-btn" type="button" data-action="toggle-queue" aria-label="Queue"><span data-icon="queue"></span></button>
       </header>
 
-      <div class="np__art"><img data-bind="cover" src="assets/favicon.svg" width="512" height="512" alt=""></div>
+      <div class="np__art"><img data-bind="cover" src="assets/icons/logo-192.png" width="512" height="512" alt=""></div>
 
       <div class="np__info">
         <div class="np__text">
@@ -162,16 +176,21 @@
   <noscript><p class="noscript">Meloop needs JavaScript to play music. Please enable it and reload.</p></noscript>
 
   <!-- Plain scripts (no modules, no build step) so the app also runs straight from the file system. -->
+  <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/catalog.js"></script>
   <script src="js/queue.js"></script>
   <script src="js/audio-engine.js"></script>
   <script src="js/playlists.js"></script>
+  <script src="js/downloads.js"></script>
+  <script src="js/jamendo.js"></script>
   <script src="js/player.js"></script>
   <script src="js/media-session.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/views.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/pwa.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

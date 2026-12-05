@@ -26,9 +26,9 @@
         session.metadata = new MediaMetadata({
           title: track.title,
           artist: track.artist,
-          album: album ? album.title : 'Meloop',
+          album: track.album || (album ? album.title : 'Meloop'),
           artwork: [96, 192, 256, 512].map(function (size) {
-            return { src: art, sizes: size + 'x' + size, type: 'image/jpeg' };
+            return { src: art, sizes: size + 'x' + size };
           })
         });
       } catch (error) { /* metadata is optional */ }
