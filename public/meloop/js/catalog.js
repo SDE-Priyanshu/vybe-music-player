@@ -9,7 +9,7 @@
   'use strict';
 
   var MAX_REMEMBERED = 400;
-  var FIELDS = ['id', 'title', 'artist', 'album', 'genre', 'duration', 'src', 'cover', 'downloadUrl', 'remote', 'provider', 'licenseUrl', 'pageUrl'];
+  var FIELDS = ['id', 'title', 'artist', 'album', 'albumId', 'genre', 'duration', 'src', 'cover', 'downloadUrl', 'remote', 'provider', 'licenseUrl', 'pageUrl', 'pinned'];
   var remembered = M.storage.get('remote-tracks', {});
 
   /** Plain copy of a track that is safe to save (never a temporary blob: address). */
@@ -30,27 +30,24 @@
       return M.tracksById[track.id];
     },
 
-    /** Register a streamed track and keep its details across reloads. */
-    remember: function (track) {
-      var known = M.catalog.register(track);
-      if (!known || !known.remote) return known;
-      delete remembered[known.id];
-      remembered[known.id] = toMeta(known);
-      var ids = Object.keys(remembered);
-      if (ids.length > MAX_REMEMBERED) delete remembered[ids[0]];
-      M.storage.set('remote-tracks', remembered);
-      return known;
-    },
-
-    /** Remember several tracks with a single save (e.g. a whole list of search results being played). */
-    rememberAll: function (tracks) {
-      tracks.forEach(function (track) {
-        if (!track || !track.remote) return;
-        delete remembered[track.id];
-        remembered[track.id] = toMeta(track);
+    /**
+     * Register streamed tracks and keep their details across reloads.
+     * `pin` marks tracks the listener chose to keep (e.g. added to a playlist):
+     * pinned tracks are never dropped when the remembered list is trimmed.
+     */
+    remember: function (tracks, pin) {
+      [].concat(tracks).forEach(function (track) {
+        var known = M.catalog.register(track);
+        if (!known || !known.remote) return;
+        if (pin) known.pinned = true;
+        delete remembered[known.id];            // re-insert so the newest are last
+        remembered[known.id] = toMeta(known);
       });
       var ids = Object.keys(remembered);
-      ids.slice(0, Math.max(0, ids.length - MAX_REMEMBERED)).forEach(function (id) { delete remembered[id]; });
+      var extra = ids.length - MAX_REMEMBERED;
+      for (var i = 0; i < ids.length && extra > 0; i++) {
+        if (!remembered[ids[i]].pinned) { delete remembered[ids[i]]; extra -= 1; }
+      }
       M.storage.set('remote-tracks', remembered);
     }
   };

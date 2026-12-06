@@ -20,6 +20,8 @@
       albumId: albumId,
       duration: duration,
       src: AUDIO + id + '.mp3',
+      // CC BY 4.0 allows copies, so the bundled songs can be saved for offline listening too.
+      downloadUrl: AUDIO + id + '.mp3',
       cover: COVERS + id + '.jpg'
     };
   }
@@ -44,7 +46,7 @@
   ];
   M.albums.forEach(function (album) {
     album.artist = ARTIST;
-    album.trackIds = M.tracks.filter(function (t) { return t.albumId === album.id; }).map(function (t) { return t.id; });
+    album.trackIds = M.tracks.filter(function (t) { return t.albumId === album.id; }).map(function (t) { t.album = album.title; return t.id; });
   });
 
   /** Order shown in the "Popular tracks" section. */
