@@ -36,3 +36,10 @@ use the editor.
 - Player layering: `audio-engine.js` (the single `Audio` element, created once) → `player.js` (queue/state, no DOM) → `ui.js` + `views.js` (DOM only); `media-session.js` listens to the player. Why: playback must never be interrupted or duplicated by UI changes.
 - Audio, covers and fonts live as local files under `public/meloop/assets/` (not Lovable-hosted asset pointers), and every audio file's source and licence is listed in `README.md`. Why: portability and licensing.
 - Pure queue rules live in `public/meloop/js/queue.js` and are tested by `src/test/queue.test.ts`.
+- Online music comes only from the official Jamendo tracks API (`js/jamendo.js`); the client ID lives in `js/config.js` (public identifier, never the client secret). Why: owner allows only authorised sources and no private credentials in code.
+- A track gets `downloadUrl` (and so a Download button) only when its provider permits downloads; for Jamendo that is `audiodownload_allowed === true`. The rule lives in `jamendo.toTrack` and is tested by `src/test/jamendo.test.ts`. Why: never download restricted music.
+- Offline audio is stored as Blobs in IndexedDB by `js/downloads.js`, and `player.js` prefers that local copy over the stream. The service worker (`sw.js`) caches only the app shell, never audio, and when a shell file is added its path is added to `SHELL` and the cache name is bumped. Why: offline must reflect what the listener actually downloaded.
+- `js/pwa.js` is the only place that registers the service worker, and it refuses inside frames, Lovable preview hosts and with `?sw=off`. Why: a cached shell breaks editor previews.
+- Remote tracks used by the listener are registered through `js/catalog.js` (`remember`, pinned when in a playlist or downloaded). Why: playlists, queue and history must survive reloads.
+- Artwork is real photography under an open licence, stored locally, with each photo credited in `README.md`; no AI-generated covers. Why: owner requirement and licence terms.
+- `public/meloop` is the deploy root for static hosts (see its `vercel.json`); keep every path in the app relative. Why: must deploy on Vercel and run from any folder.

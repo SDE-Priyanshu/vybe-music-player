@@ -9,7 +9,7 @@
  *   fonts, artwork, icons     → cache first
  *   audio, other websites     → not handled (go straight to the network)
  */
-var CACHE = 'meloop-shell-v2';
+var CACHE = 'meloop-shell-v3';
 
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
@@ -18,7 +18,7 @@ var SHELL = [
   'js/playlists.js', 'js/downloads.js', 'js/jamendo.js', 'js/player.js', 'js/media-session.js',
   'js/icons.js', 'js/views.js', 'js/ui.js', 'js/pwa.js', 'js/app.js',
   'assets/fonts/sora.woff2', 'assets/fonts/jakarta.woff2',
-  'assets/icons/logo-96.png', 'assets/icons/logo-192.png', 'assets/icons/logo-512.png',
+  'assets/icons/mark-96.png', 'assets/icons/logo-192.png', 'assets/icons/logo-512.png',
   'assets/cover-fallback.svg', 'assets/photos/hero.jpg', 'assets/photos/discover.jpg',
   'assets/covers/carefree.jpg', 'assets/covers/wallpaper.jpg', 'assets/covers/night-on-the-docks-sax.jpg',
   'assets/covers/lobby-time.jpg', 'assets/covers/local-forecast-elevator.jpg',

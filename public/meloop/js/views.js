@@ -296,8 +296,8 @@
           '<span class="chips__gap"></span>' + chip('toggle-downloadable', '1', 'Downloadable only', d.onlyDownloadable) + '</div>' +
       '</div>' +
 
-      '<div id="discover-local">' + views.discoverLocal(ctx.local) + '</div>' +
-      '<div id="discover-results">' + views.discoverResults(ctx.results) + '</div>';
+      '<div id="discover-results">' + views.discoverResults(ctx.results) + '</div>' +
+      '<div id="discover-local">' + views.discoverLocal(ctx.local) + '</div>';
   };
 
   views.library = function (ctx) {

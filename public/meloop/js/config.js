@@ -15,7 +15,7 @@
   'use strict';
 
   M.config = {
-    jamendoClientId: '',
+    jamendoClientId: '207bbb9f',
     jamendoApiBase: 'https://api.jamendo.com/v3.0',
     searchPageSize: 30
   };

@@ -45,8 +45,9 @@
 
     /** Songs already on this device (bundled or downloaded) that match the Discover search. */
     function localMatches() {
-      if (discover.mood) return [];      // bundled songs carry no mood information
       var query = discover.query.trim().toLowerCase();
+      // Only when the listener is looking for something; bundled songs carry no mood information.
+      if (discover.mood || (!query && !discover.genre)) return [];
       var pool = M.tracks.concat(downloads.list().filter(function (t) { return M.tracks.indexOf(t) === -1; }));
       return pool.filter(function (track) {
         var matchesGenre = !discover.genre || String(track.genre).toLowerCase().replace(/[^a-z]/g, '') === discover.genre;

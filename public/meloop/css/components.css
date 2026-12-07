@@ -164,7 +164,7 @@
 .track-row.is-playing .num { display: none; }
 .track-row.is-playing .eq { display: flex; }
 .track-row.is-current .num { color: #b9a4ff; font-weight: 700; }
-.track-row__art { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; }
+.track-row__art { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: var(--surface-hover); }
 .track-row__text { min-width: 0; display: flex; flex-direction: column; }
 .track-row__title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track-row.is-current .track-row__title { color: #c4b5fd; }
