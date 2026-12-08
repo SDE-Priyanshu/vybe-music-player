@@ -43,3 +43,5 @@ use the editor.
 - Remote tracks used by the listener are registered through `js/catalog.js` (`remember`, pinned when in a playlist or downloaded). Why: playlists, queue and history must survive reloads.
 - Artwork is real photography under an open licence, stored locally, with each photo credited in `README.md`; no AI-generated covers. Why: owner requirement and licence terms.
 - `public/meloop` is the deploy root for static hosts (see its `vercel.json`); keep every path in the app relative. Why: must deploy on Vercel and run from any folder.
+- `/` forwards to the player in the page itself (meta refresh + `location.replace`), never with a server redirect, and every host URL is built from `import.meta.env.BASE_URL`. Why: the site must also work as static files under a sub-path.
+- The GitHub Pages build is `bun run build:pages` (`scripts/build-pages.mjs`): it sets `STATIC_BASE`, which makes `vite.config.ts` drop the server (no nitro) and prerender `/`; output is `dist/client`, published by `.github/workflows/deploy.yml`. The normal build stays untouched when `STATIC_BASE` is unset. Why: Lovable hosting and GitHub Pages need different outputs from one codebase.

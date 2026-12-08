@@ -36,9 +36,10 @@ Meloop is a premium, dark-themed music app that runs entirely in the browser: se
 
 ## Technologies
 
-- HTML5, CSS3, vanilla JavaScript (classic scripts on a single `Meloop` namespace — no modules, no bundler)
-- HTML5 Audio API, Media Session API, IndexedDB, `localStorage`, Service Worker, Web App Manifest
-- Jamendo API v3.0 for search. No other runtime dependency; fonts, artwork and demo audio are bundled.
+- **Project and build:** React + TypeScript + Vite + TanStack Start. This is the small host around the player: it provides the dev server, the tests, the production build and the home page that opens the player.
+- **The player itself (`public/meloop/`):** HTML5, CSS3 and vanilla JavaScript (classic scripts on a single `Meloop` namespace — no modules, no framework), so it also runs on its own without the build.
+- **Browser features:** HTML5 Audio API, Media Session API, IndexedDB, `localStorage`, Service Worker, Web App Manifest
+- **Music search:** Jamendo API v3.0. No other runtime dependency; fonts, artwork and demo audio are bundled.
 
 ## Project structure
 
@@ -119,7 +120,24 @@ To use the hosting shell instead: `npm install && npm run dev`. Tests: `npx vite
 2. Set **Root Directory** to `public/meloop`, **Framework Preset** to *Other*, and leave the build command empty.
 3. Deploy. `vercel.json` in that folder keeps the service worker from being cached by the CDN.
 
-Any other static host (Netlify, GitHub Pages, Cloudflare Pages) works the same way: serve the `public/meloop` folder over HTTPS.
+Any other static host (Netlify, Cloudflare Pages) works the same way: serve the `public/meloop` folder over HTTPS.
+
+## Deploy on GitHub Pages
+
+The repository is set up to publish to <https://sde-priyanshu.github.io/vybe-music-player/>.
+
+1. Push the project to the `vybe-music-player` repository on GitHub, branch `main`.
+2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions** (one time only).
+3. Every push to `main` runs `.github/workflows/deploy.yml`, which installs with bun, runs `bun run build:pages` and publishes the `dist/client` folder.
+
+What the Pages build does:
+
+- It is fully static: the home page is rendered to HTML at build time and no server code is deployed.
+- Everything is built for the `/vybe-music-player/` path. To publish under another repository name, change `STATIC_BASE` in the workflow (use `/` for a custom domain).
+- The player lives at `/vybe-music-player/meloop/`; its manifest and service worker use relative paths, so install and offline mode work there unchanged.
+- A `404.html` sends any unknown address back to the player (the player's own pages use `#/…` addresses, so refreshing them always works).
+
+To try it locally: `bun run build:pages`, then serve `dist/client` under that path, e.g. with `bunx vite preview --base /vybe-music-player/ --outDir dist/client`.
 
 ## Offline listening: how it works and what to expect
 

@@ -9,10 +9,34 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-export default defineConfig({
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
-  },
-});
+// GitHub Pages build (`bun run build:pages`): a fully static site with no server code,
+// served from a sub-path. STATIC_BASE is that sub-path, e.g. "/vybe-music-player/".
+// Without STATIC_BASE the build is the normal one and nothing below applies.
+const staticBase = normalizeBase(process.env["STATIC_BASE"]);
+
+function normalizeBase(value: string | undefined): string | undefined {
+  const trimmed = value?.trim().replace(/^\/+|\/+$/g, "");
+  if (value === undefined || value.trim() === "") return undefined;
+  return trimmed ? `/${trimmed}/` : "/";
+}
+
+export default defineConfig(
+  staticBase
+    ? {
+        // No server bundle is deployed: the home page is rendered to HTML at build time.
+        nitro: false,
+        vite: { base: staticBase },
+        tanstackStart: {
+          server: { entry: "server" },
+          pages: [{ path: "/" }],
+          prerender: { enabled: true, autoStaticPathsDiscovery: false },
+        },
+      }
+    : {
+        tanstackStart: {
+          // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+          // nitro/vite builds from this
+          server: { entry: "server" },
+        },
+      },
+);
